@@ -34,6 +34,23 @@
     return !!group && !!group.id && Number.isInteger(group.available_units_count) && group.available_units_count >= 0;
   }
 
+  // The site sells 12x40 as outdoor parking and every other size as indoor.
+  // storEDGE's unit type says "Outdoor Storage" for the parking spaces.
+  function rightType(key, group) {
+    var type = group.unit_type && group.unit_type.name;
+    return !type || /outdoor/i.test(type) === (key === '12x40');
+  }
+
+  // When storEDGE lists a size more than once: an open listing wins, then one
+  // whose count is unknown, so a size is full only when every listing is full.
+  // Between equals the lower price wins. Price and link come from one listing.
+  function rank(group) { return !isKnown(group) ? 1 : group.available_units_count > 0 ? 0 : 2; }
+  function pick(a, b) {
+    if (!a) return b;
+    if (rank(a) !== rank(b)) return rank(a) < rank(b) ? a : b;
+    return b.price > 0 && !(a.price <= b.price && a.price > 0) ? b : a;
+  }
+
   function cell(row, label) { return row.el.querySelector('td[data-label="' + label + '"]'); }
 
   function showUnknown(row) {
@@ -88,7 +105,7 @@
         var groups = {};
         Object.keys(raw || {}).forEach(function (id) {
           var key = raw[id] && normaliseKey(raw[id].size);
-          if (key) groups[key] = raw[id];
+          if (key && rightType(key, raw[id])) groups[key] = pick(groups[key], raw[id]);
         });
         // Requests can finish out of order. Never replace a newer answer with an
         // older one, or show an answer that took too long to arrive.

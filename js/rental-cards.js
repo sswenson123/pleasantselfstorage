@@ -147,6 +147,27 @@
   var STALE_MS = 5 * 60 * 1000;   // after this without a good read, stop trusting it
   var lastGood = 0;                // when the answer on screen was asked for
 
+  function isKnown(group) {
+    return !!group.id && Number.isInteger(group.available_units_count) && group.available_units_count >= 0;
+  }
+
+  // Each size on the site is either indoor storage or outdoor parking.
+  // storEDGE's unit type says "Outdoor Storage" for the parking spaces.
+  function rightType(key, group) {
+    var type = group.unit_type && group.unit_type.name;
+    return !type || /outdoor/i.test(type) === !!OUTDOOR[key];
+  }
+
+  // When storEDGE lists a size more than once: an open listing wins, then one
+  // whose count is unknown, so a size is full only when every listing is full.
+  // Between equals the lower price wins. Price and link come from one listing.
+  function rank(group) { return !isKnown(group) ? 1 : group.available_units_count > 0 ? 0 : 2; }
+  function pick(a, b) {
+    if (!a) return b;
+    if (rank(a) !== rank(b)) return rank(a) < rank(b) ? a : b;
+    return b.price > 0 && !(a.price <= b.price && a.price > 0) ? b : a;
+  }
+
   function load() {
     var asked = Date.now();
     return fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })
@@ -158,17 +179,16 @@
         var groups = {};
         Object.keys(data || {}).forEach(function (id) {
           var key = data[id] && normaliseKey(data[id].size);
-          if (key) groups[key] = data[id];
+          if (key && rightType(key, data[id])) groups[key] = pick(groups[key], data[id]);
         });
         var live = {};
         var list = SITE_KEYS.map(function (key) {
           var g = groups[key] || {};
           var price = Math.round(Number(g.price));
           if (price > 0) prices[key] = price;
-          var count = g.available_units_count;
-          var isKnown = !!g.id && Number.isInteger(count) && count >= 0;
-          if (isKnown) live[key] = { groupId: g.id, price: prices[key] };
-          return { key: key, price: prices[key], known: isKnown, available: count > 0, groupId: isKnown ? g.id : '' };
+          var counted = isKnown(g);
+          if (counted) live[key] = { groupId: g.id, price: prices[key] };
+          return { key: key, price: prices[key], known: counted, available: g.available_units_count > 0, groupId: counted ? g.id : '' };
         });
         if (!list.some(function (u) { return u.known; })) throw new Error('no usable counts in the feed');
         // Requests can finish out of order. Never replace a newer answer with an

@@ -19,6 +19,7 @@ function feedWith(counts = {}) {
   return Object.fromEntries(KEYS.map((key) => ['group-' + key, {
     id: 'group-' + key, size: key === '12x40' ? key : key + 'x8', price: PRICES[key],
     available_units_count: key in counts ? counts[key] : 0,
+    unit_type: { name: key === '12x40' ? 'Outdoor Storage' : key },
   }]));
 }
 
@@ -175,6 +176,47 @@ test('every size, full: table and homepage lead to the contact form', async () =
     assert.equal(await homePage.locator(`.wrow[data-key="${key}"] a`).getAttribute('href'), `contact-us.html?size=${key}`);
   }
 });
+
+// One size listed more than once. Each case runs with the listings in both orders.
+const listing = (id, count, price, type = '10x20', size = '10x20x8') => ({ id, size, price, available_units_count: count, unit_type: { name: type } });
+for (const [name, listings, expected] of [
+  ['open and full: the open one, with its own price and link', [listing('open', 1, 105), listing('full', 0, 95)], { status: 'Available', price: '$105', id: 'open' }],
+  ['two open: the lower price, with its own link', [listing('dear', 2, 120), listing('cheap', 1, 100)], { status: 'Available', price: '$100', id: 'cheap' }],
+  ['two open, one without a price: the priced one', [listing('blank', 2, null), listing('priced', 1, 105)], { status: 'Available', price: '$105', id: 'priced' }],
+  ['open and no count: the open one', [listing('open', 1, 105), listing('odd', null, 95)], { status: 'Available', price: '$105', id: 'open' }],
+  ['full and no count: not confirmed', [listing('full', 0, 100), listing('odd', null, 100)], { status: 'Not confirmed', price: '$100' }],
+  ['both full: waitlist', [listing('full', 0, 100), listing('full2', 0, 110)], { status: 'Waitlist', price: '$100' }],
+  ['indoor full, outdoor open: outdoor parking is not offered as the indoor unit', [listing('full', 0, 100), listing('lot', 3, 30, 'Outdoor Storage', '10x20')], { status: 'Waitlist', price: '$100' }],
+  ['only an outdoor listing: the indoor size is not confirmed', [listing('lot', 3, 30, 'Outdoor Storage', '10x20')], { status: 'Not confirmed', price: '$100' }],
+  ['indoor 12x40 open, outdoor full: the indoor unit is not offered as parking',
+    [listing('group-12x40', 0, 40, 'Outdoor Storage', '12x40'), listing('barn', 1, 300, '12x40', '12x40x12')], { key: '12x40', status: 'Waitlist', price: '$40' }],
+]) {
+  test(`size listed twice, ${name}`, async () => {
+    const key = expected.key || '10x20';
+    for (const order of [listings, [...listings].reverse()]) {
+      const reply = feedWith();
+      delete reply['group-' + key];
+      for (const g of order) reply[g.id] = g;
+      const { page } = await open('/units-prices.html', reply);
+      const row = (await readTable(page))[key];
+      assert.equal(row.status, expected.status);
+      assert.equal(row.price, expected.price);
+      const { page: homePage } = await open('/', reply);
+      const home = await readHome(homePage);
+      if (expected.status === 'Waitlist') {
+        assert.ok(home.rows.includes(key));
+        assert.equal(await homePage.locator(`.wrow[data-key="${key}"] .wrow-price`).textContent(), expected.price + '/mo');
+        continue;
+      }
+      const card = home.cards[key];
+      assert.equal(card.price, expected.price);
+      assert.equal(card.pill, expected.id ? 'Available Now' : 'Not confirmed');
+      for (const href of [row.href, card.href]) {
+        assert.ok(href.endsWith(expected.id ? `#/move-in/${FACILITY}/${expected.id}` : '#/move-in') || (!expected.id && href.endsWith(`#/move-in/${FACILITY}`)), href);
+      }
+    }
+  });
+}
 
 test('mobile: every size has a visible button that fits the screen', async () => {
   const phone = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true };
