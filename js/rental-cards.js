@@ -7,11 +7,12 @@
  *
  * storEDGE is the only source of truth. Price, availability and the unit-group
  * id all come from the same live call; nothing about inventory is hard-coded.
- * The markup shipped in index.html is a static fallback rendered from the same
- * API, so a visitor without JavaScript — or one whose fetch fails — still sees
- * correct sizes, prices, availability and working links.
+ * The markup shipped in index.html is a static fallback: sizes, prices and
+ * working links, with availability marked as not confirmed.
  *
- * Fails open, never closed: if the API is unreachable the static cards stay put.
+ * A size is "available" or "full" only when the feed gives a numeric count.
+ * If the request fails, or the last good read is over five minutes old, the
+ * static cards come back instead of an old answer.
  */
 (function () {
   'use strict';
@@ -80,7 +81,10 @@
   // ── render ────────────────────────────────────────────────────────────────
   function card(u) {
     var kind = OUTDOOR[u.key] ? 'Outdoor Boat &amp; RV Parking' : 'Indoor Storage';
-    var cta  = OUTDOOR[u.key] ? 'Reserve This Space' : 'Rent This Unit';
+    var cta  = !u.known ? 'Check Current Availability' : OUTDOOR[u.key] ? 'Reserve This Space' : 'Rent This Unit';
+    var pill = u.known
+      ? '<span class="ucard-pill"><i></i>Available Now</span>'
+      : '<span class="ucard-pill ucard-pill--ask">Not confirmed</span>';
     return '' +
       '<article class="ucard" data-key="' + u.key + '" data-group="' + esc(u.groupId || '') + '">' +
         '<div class="ucard-top">' +
@@ -89,7 +93,7 @@
             '<h3 class="ucard-size">' + pretty(u.key) + '</h3>' +
             (SQFT[u.key] ? '<p class="ucard-sqft">' + SQFT[u.key] + ' sq ft</p>' : '') +
           '</div>' +
-          '<span class="ucard-pill"><i></i>Available Now</span>' +
+          pill +
         '</div>' +
         '<p class="ucard-price"><b>$' + u.price + '</b><span>/month</span></p>' +
         (FITS[u.key] ? '<p class="ucard-fits">' + esc(FITS[u.key]) + '</p>' : '') +
@@ -108,54 +112,103 @@
       '</li>';
   }
 
+  var LIVE_IDS = ['availHead', 'availIntro', 'availGrid', 'waitSub', 'waitList'];
+  var shipped = {};
+
   function render(list) {
-    var grid = document.getElementById('availGrid');
-    var wait = document.getElementById('waitList');
-    var waitWrap = document.getElementById('waitWrap');
-    var emptyMsg = document.getElementById('availEmpty');
-    if (!grid || !wait) return;
+    var byPrice = function (a, b) { return a.price - b.price; };
+    var avail   = list.filter(function (u) { return u.known && u.available; }).sort(byPrice);
+    var full    = list.filter(function (u) { return u.known && !u.available; }).sort(byPrice);
+    var unknown = list.filter(function (u) { return !u.known; }).sort(byPrice);
 
-    var avail = list.filter(function (u) { return u.available; }).sort(function (a, b) { return a.price - b.price; });
-    var full  = list.filter(function (u) { return !u.available; }).sort(function (a, b) { return a.price - b.price; });
+    document.getElementById('availHead').textContent = 'Available Now';
+    document.getElementById('availIntro').innerHTML =
+      'Live availability from our rental system. Choose a size to start your rental. ' +
+      '<span class="avail-count" id="availCount">' + avail.length +
+      (avail.length === 1 ? ' size' : ' sizes') + ' available right now</span>';
+    document.getElementById('availGrid').innerHTML = avail.concat(unknown).map(card).join('');
+    document.getElementById('waitSub').textContent =
+      "These are full today. Sizes open up regularly — get on the list and we'll call you first.";
+    document.getElementById('waitList').innerHTML = full.map(waitRow).join('');
+    document.getElementById('waitWrap').hidden = full.length === 0;
+    document.getElementById('availEmpty').hidden = avail.length + unknown.length > 0;
+  }
 
-    grid.innerHTML = avail.map(card).join('');
-    wait.innerHTML = full.map(waitRow).join('');
-    if (waitWrap) waitWrap.hidden = full.length === 0;
-    if (emptyMsg) emptyMsg.hidden = avail.length > 0;
-
-    var count = document.getElementById('availCount');
-    if (count) {
-      count.textContent = avail.length === 1
-        ? '1 size available right now'
-        : avail.length + ' sizes available right now';
-    }
+  function showShipped() {
+    LIVE_IDS.forEach(function (id) { document.getElementById(id).innerHTML = shipped[id]; });
+    document.getElementById('waitWrap').hidden = false;
+    document.getElementById('availEmpty').hidden = true;
   }
 
 
   // ── live load ─────────────────────────────────────────────────────────────
   var known = {};   // key -> { groupId, price } from the last good response
+  var prices = {};  // key -> price, seeded from the shipped markup
+  var STALE_MS = 5 * 60 * 1000;   // after this without a good read, stop trusting it
+  var lastGood = 0;                // when the answer on screen was asked for
+
+  function isKnown(group) {
+    return !!group.id && Number.isInteger(group.available_units_count) && group.available_units_count >= 0;
+  }
+
+  // Each size on the site is either indoor storage or outdoor parking.
+  // storEDGE's unit type says "Outdoor Storage" for the parking spaces.
+  function rightType(key, group) {
+    var type = group.unit_type && group.unit_type.name;
+    return !type || /outdoor/i.test(type) === !!OUTDOOR[key];
+  }
+
+  // When storEDGE lists a size more than once: an open listing wins, then one
+  // whose count is unknown, so a size is full only when every listing is full.
+  // Between equals the lower price wins. Price and link come from one listing.
+  function rank(group) { return !isKnown(group) ? 1 : group.available_units_count > 0 ? 0 : 2; }
+  function pick(a, b) {
+    if (!a) return b;
+    if (rank(a) !== rank(b)) return rank(a) < rank(b) ? a : b;
+    return b.price > 0 && !(a.price <= b.price && a.price > 0) ? b : a;
+  }
 
   function load() {
-    return fetch(API, { headers: { Accept: 'application/json' } })
-      .then(function (r) { return r.ok ? r.json() : null; })
-      .then(function (data) {
-        if (!data) return null;
-        var list = [];
-        Object.keys(data).forEach(function (id) {
-          var g = data[id];
-          if (!g || !g.size) return;
-          var key = normaliseKey(g.size);
-          if (!key) return;
-          var price = Math.round(Number(g.price));
-          if (!isFinite(price) || price <= 0) return;
-          var u = { key: key, price: price, available: Number(g.available_units_count) > 0, groupId: g.id };
-          known[key] = { groupId: g.id, price: price };
-          list.push(u);
-        });
-        if (list.length) render(list);
-        return list;
+    var asked = Date.now();
+    return fetch(API, { headers: { Accept: 'application/json' }, cache: 'no-store' })
+      .then(function (r) {
+        if (!r.ok) throw new Error('storEDGE returned ' + r.status);
+        return r.json();
       })
-      .catch(function () { return null; });   // static fallback stays on screen
+      .then(function (data) {
+        var groups = {};
+        Object.keys(data || {}).forEach(function (id) {
+          var key = data[id] && normaliseKey(data[id].size);
+          if (key && rightType(key, data[id])) groups[key] = pick(groups[key], data[id]);
+        });
+        var live = {};
+        var list = SITE_KEYS.map(function (key) {
+          var g = groups[key] || {};
+          var price = Math.round(Number(g.price));
+          if (price > 0) prices[key] = price;
+          var counted = isKnown(g);
+          if (counted) live[key] = { groupId: g.id, price: prices[key] };
+          return { key: key, price: prices[key], known: counted, available: g.available_units_count > 0, groupId: counted ? g.id : '' };
+        });
+        if (!list.some(function (u) { return u.known; })) throw new Error('no usable counts in the feed');
+        // Requests can finish out of order. Never replace a newer answer with an
+        // older one, or show an answer that took too long to arrive.
+        if (asked < lastGood || Date.now() - asked >= STALE_MS) return;
+        known = live;
+        lastGood = asked;
+        render(list);
+      })
+      .catch(function (err) {
+        console.warn('Availability not loaded:', err.message);
+        dropIfStale();
+      });
+  }
+
+  // A single failed re-read keeps a result that is still recent.
+  function dropIfStale() {
+    if (Date.now() - lastGood < STALE_MS) return;
+    known = {};
+    showShipped();
   }
 
   // ── re-check on click ─────────────────────────────────────────────────────
@@ -180,7 +233,7 @@
     var art = cta.closest('.ucard');
     var key = art.getAttribute('data-key');
     var groupId = art.getAttribute('data-group') || (known[key] && known[key].groupId) || '';
-    var price = known[key] ? known[key].price : null;
+    var price = prices[key] || null;
 
     track('rent_unit_click', {
       unit_size: key,
@@ -215,6 +268,7 @@
       if (document.hidden) return;
       if (!force && Date.now() - last < REFRESH_MS) return;
       last = Date.now();
+      if (lastGood) dropIfStale();
       load();
     }
     setInterval(function () { maybe(false); }, REFRESH_MS);
@@ -249,10 +303,9 @@
   } else { start(); }
 
   function start() {
-    // Seed from the static markup so a click works before the API answers.
-    document.querySelectorAll('.ucard').forEach(function (a) {
-      var k = a.getAttribute('data-key'), g = a.getAttribute('data-group');
-      if (k && g) known[k] = { groupId: g, price: Number(String((a.querySelector('.ucard-price b') || {}).textContent || '').replace(/\D/g, '')) || null };
+    LIVE_IDS.forEach(function (id) { shipped[id] = document.getElementById(id).innerHTML; });
+    document.querySelectorAll('.ucard, .wrow').forEach(function (el) {
+      prices[el.getAttribute('data-key')] = Number(el.querySelector('.ucard-price b, .wrow-price').textContent.replace(/\D/g, ''));
     });
     wireClicks();
     watchSection();
