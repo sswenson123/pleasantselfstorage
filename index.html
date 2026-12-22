@@ -97,7 +97,7 @@
       { "@type": "Question", "name": "Do you offer outdoor parking for boats, RVs, and trailers?",
         "acceptedAnswer": { "@type": "Answer", "text": "Yes. We offer 12x40 outdoor parking spaces inside our gated fence for just $40/month — ideal for boats, pontoons, RVs, campers, and trailers." } },
       { "@type": "Question", "name": "How do I rent a unit?",
-        "acceptedAnswer": { "@type": "Answer", "text": "Rent 100% online in minutes through our secure rental center — pick your unit, sign, and move in the same day. Or call (218) 675-5625." } },
+        "acceptedAnswer": { "@type": "Answer", "text": "Rent 100% online in minutes through our secure rental center — pick an open unit, sign, and move in the same day. Or call (218) 675-5625." } },
       { "@type": "Question", "name": "How do I pay my rent?",
         "acceptedAnswer": { "@type": "Answer", "text": "Pay online 24/7 by card or bank transfer (ACH) through the tenant portal. Autopay is available so you never miss a payment." } },
       { "@type": "Question", "name": "What unit sizes do you offer?",
@@ -158,6 +158,7 @@
   .ucard-pill{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;flex-shrink:0;
     background:#e7f5e9;color:#1f5c23;font-size:.78rem;font-weight:800;padding:7px 12px;border-radius:999px}
   .ucard-pill i{width:8px;height:8px;border-radius:50%;background:#2e7d32;display:block}
+  .ucard-pill--ask{background:#eef2f5;color:#33465a}
   .ucard-pill--out{background:#fdecea;color:#8a2f25}
   .ucard-price{margin:16px 0 0;line-height:1}
   .ucard-price b{font-size:1.9rem;font-weight:800;color:var(--ink)}
@@ -246,7 +247,7 @@
     <div class="container">
       <span class="eyebrow">Gated Storage · 24/7 Access · Hackensack, MN</span>
       <h1>Storage Units &amp; Boat/RV Parking in Hackensack, MN</h1>
-      <p class="sub">Choose an available unit below and rent online in minutes. Indoor storage plus gated outdoor boat, RV, camper and trailer parking in the heart of lake country — near Birch Lake, Ten Mile Lake and Leech Lake.</p>
+      <p class="sub">Choose a unit below and rent online in minutes. Indoor storage plus gated outdoor boat, RV, camper and trailer parking in the heart of lake country — near Birch Lake, Ten Mile Lake and Leech Lake.</p>
       <div class="hero-ctas">
         <a class="btn btn-primary" href="#available" data-scroll-avail>See Available Units ↓</a>
         <a class="btn btn-outline" style="border-color:#fff;color:#fff !important;" href="tel:+12186755625" data-where="hero">Call (218) 675-5625</a>
@@ -261,9 +262,8 @@
   <section id="units">
     <div class="container" id="available">
       <div class="section-head">
-        <h2>Available Now</h2>
-        <p>Live availability from our rental system. Choose a size to start your rental.
-          <span class="avail-count" id="availCount">6 sizes available right now</span></p>
+        <h2 id="availHead">Units &amp; Availability</h2>
+        <p id="availIntro">Choose a size to check it in our rental system, or call <a href="tel:+12186755625">(218) 675-5625</a>.</p>
       </div>
 
       <ul class="trust-strip">
@@ -281,11 +281,11 @@
                   <h3 class="ucard-size">12 × 40</h3>
                   <p class="ucard-sqft">480 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$40</b><span>/month</span></p>
               <p class="ucard-fits">Boats, pontoons, RVs, campers, trailers</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=12x40#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/469f1ffc-c05f-4fd8-affe-2f7d58c400d9">Reserve This Space</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=12x40#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/469f1ffc-c05f-4fd8-affe-2f7d58c400d9">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
             <article class="ucard" data-key="10x11" data-group="65921b14-4b39-4549-a549-be02a57c546a">
@@ -295,11 +295,11 @@
                   <h3 class="ucard-size">10 × 11</h3>
                   <p class="ucard-sqft">110 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$75</b><span>/month</span></p>
               <p class="ucard-fits">1-bedroom home, ATV, snowmobile</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x11#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/65921b14-4b39-4549-a549-be02a57c546a">Rent This Unit</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x11#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/65921b14-4b39-4549-a549-be02a57c546a">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
             <article class="ucard" data-key="10x20" data-group="a69cce56-b03e-4cfc-af5e-8ad69f96c9e6">
@@ -309,11 +309,11 @@
                   <h3 class="ucard-size">10 × 20</h3>
                   <p class="ucard-sqft">200 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$100</b><span>/month</span></p>
               <p class="ucard-fits">Boat &amp; trailer, car, 3-bedroom home</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x20#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/a69cce56-b03e-4cfc-af5e-8ad69f96c9e6">Rent This Unit</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x20#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/a69cce56-b03e-4cfc-af5e-8ad69f96c9e6">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
             <article class="ucard" data-key="10x22" data-group="31ea74e8-80f9-4eb1-aaab-db79eb98f6e1">
@@ -323,11 +323,11 @@
                   <h3 class="ucard-size">10 × 22</h3>
                   <p class="ucard-sqft">220 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$110</b><span>/month</span></p>
               <p class="ucard-fits">Longer boats, vehicles, ice house</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x22#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/31ea74e8-80f9-4eb1-aaab-db79eb98f6e1">Rent This Unit</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x22#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/31ea74e8-80f9-4eb1-aaab-db79eb98f6e1">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
             <article class="ucard" data-key="11x20" data-group="925e8e8c-e9f8-45c0-bf01-3a193de6c90b">
@@ -337,11 +337,11 @@
                   <h3 class="ucard-size">11 × 20</h3>
                   <p class="ucard-sqft">220 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$110</b><span>/month</span></p>
               <p class="ucard-fits">Boat &amp; trailer, vehicles, ice house</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=11x20#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/925e8e8c-e9f8-45c0-bf01-3a193de6c90b">Rent This Unit</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=11x20#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/925e8e8c-e9f8-45c0-bf01-3a193de6c90b">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
             <article class="ucard" data-key="10x24" data-group="69ee70f4-7ead-40bf-ba30-0d2aeb195113">
@@ -351,11 +351,11 @@
                   <h3 class="ucard-size">10 × 24</h3>
                   <p class="ucard-sqft">240 sq ft</p>
                 </div>
-                <span class="ucard-pill"><i></i>Available Now</span>
+                <span class="ucard-pill ucard-pill--ask">Not confirmed</span>
               </div>
               <p class="ucard-price"><b>$120</b><span>/month</span></p>
               <p class="ucard-fits">Pontoons, larger boats, full household</p>
-              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x24#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/69ee70f4-7ead-40bf-ba30-0d2aeb195113">Rent This Unit</a>
+              <a class="ucard-cta" href="https://rental-center.storedge.com/?companyId=ef2375f3-b212-4670-bbc0-be544f6614b6&amp;facilityId=159d76bf-6636-4e86-87fe-82fc497dc971&amp;utm_source=website&amp;utm_medium=referral&amp;utm_campaign=pleasantlakestorage&amp;utm_content=10x24#/move-in/159d76bf-6636-4e86-87fe-82fc497dc971/69ee70f4-7ead-40bf-ba30-0d2aeb195113">Check Current Availability</a>
               <p class="ucard-note" hidden></p>
             </article>
       </div>
@@ -384,14 +384,14 @@
 
       <div id="waitWrap">
         <h3 class="wait-head">Looking for a Different Size?</h3>
-        <p class="wait-sub">These are full today. Sizes open up regularly — get on the list and we'll call you first.</p>
+        <p class="wait-sub" id="waitSub">Ask us about these sizes and we'll tell you what's open.</p>
         <ul class="wrows" id="waitList">
-            <li class="wrow" data-key="8x11"><span class="wrow-size">8 × 11</span><span class="wrow-price">$65/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=8x11">Get Notified</a></li>
-            <li class="wrow" data-key="11x16"><span class="wrow-size">11 × 16</span><span class="wrow-price">$90/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=11x16">Get Notified</a></li>
-            <li class="wrow" data-key="11x18"><span class="wrow-size">11 × 18</span><span class="wrow-price">$100/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=11x18">Get Notified</a></li>
-            <li class="wrow" data-key="11x24"><span class="wrow-size">11 × 24</span><span class="wrow-price">$135/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=11x24">Get Notified</a></li>
-            <li class="wrow" data-key="11x26"><span class="wrow-size">11 × 26</span><span class="wrow-price">$140/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=11x26">Get Notified</a></li>
-            <li class="wrow" data-key="11x28"><span class="wrow-size">11 × 28</span><span class="wrow-price">$150/mo</span><span class="wrow-tag">Waitlist</span><a class="wrow-cta" href="contact-us.html?size=11x28">Get Notified</a></li>
+            <li class="wrow" data-key="8x11"><span class="wrow-size">8 × 11</span><span class="wrow-price">$65/mo</span><a class="wrow-cta" href="contact-us.html?size=8x11">Ask Us</a></li>
+            <li class="wrow" data-key="11x16"><span class="wrow-size">11 × 16</span><span class="wrow-price">$90/mo</span><a class="wrow-cta" href="contact-us.html?size=11x16">Ask Us</a></li>
+            <li class="wrow" data-key="11x18"><span class="wrow-size">11 × 18</span><span class="wrow-price">$100/mo</span><a class="wrow-cta" href="contact-us.html?size=11x18">Ask Us</a></li>
+            <li class="wrow" data-key="11x24"><span class="wrow-size">11 × 24</span><span class="wrow-price">$135/mo</span><a class="wrow-cta" href="contact-us.html?size=11x24">Ask Us</a></li>
+            <li class="wrow" data-key="11x26"><span class="wrow-size">11 × 26</span><span class="wrow-price">$140/mo</span><a class="wrow-cta" href="contact-us.html?size=11x26">Ask Us</a></li>
+            <li class="wrow" data-key="11x28"><span class="wrow-size">11 × 28</span><span class="wrow-price">$150/mo</span><a class="wrow-cta" href="contact-us.html?size=11x28">Ask Us</a></li>
         </ul>
       </div>
 
@@ -453,7 +453,7 @@
         <div class="card">
           <div class="icon">💻</div>
           <h3>Rent &amp; Pay 100% Online</h3>
-          <p>Pick a unit, sign, and move in the same day — all from your phone. Pay by card or bank transfer with autopay, 24/7. No office visit needed.</p>
+          <p>Pick an open unit, sign, and move in the same day — all from your phone. Pay by card or bank transfer with autopay, 24/7. No office visit needed.</p>
         </div>
         <div class="card">
           <div class="icon">🕐</div>
@@ -510,7 +510,7 @@
         </details>
         <details>
           <summary>How do I rent a unit?</summary>
-          <p>Rent 100% online in minutes through our secure rental center — pick your unit, sign, and move in the same day. Or call <a href="tel:+12186755625">(218) 675-5625</a>.</p>
+          <p>Rent 100% online in minutes through our secure rental center — pick an open unit, sign, and move in the same day. Or call <a href="tel:+12186755625">(218) 675-5625</a>.</p>
         </details>
         <details>
           <summary>How do I pay my rent?</summary>
